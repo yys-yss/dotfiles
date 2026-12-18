@@ -1,0 +1,4 @@
+# backup files left by editors and tools
+*.bak
+*.bak-*
+*.backup.*
