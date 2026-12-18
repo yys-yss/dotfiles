@@ -1,95 +1,100 @@
-local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 local programs = require("programs")
 
--- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(programs.terminal))
-local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
--- closeWindowBind:set_enabled(false)
-hl.bind(
-	mainMod .. " + M",
-	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
-)
-hl.bind(mainMod .. " + SHIFT + C", hl.dsp.window.kill())
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(programs.fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + space", hl.dsp.exec_cmd(programs.menu))
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
-hl.bind(mainMod .. " + slash", hl.dsp.layout("togglesplit")) -- dwindle only
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd("~/.config/waybar/scripts/launch.sh"))
+local d = hl.dsp
+local function run(keys, cmd, opts) hl.bind(keys, d.exec_cmd(cmd), opts) end
+local function dms(keys, args, opts) run(keys, "dms ipc call " .. args, opts) end
+local held = { locked = true, repeating = true }
+local locked = { locked = true }
+local rep = { repeating = true }
 
--- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + H", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
+run("SUPER + T", programs.terminal)
+dms("SUPER + space", "spotlight toggle")
+dms("SUPER + V", "clipboard toggle")
+dms("SUPER + M", "processlist focusOrToggle")
+dms("SUPER + comma", "settings focusOrToggle")
+dms("SUPER + N", "notifications toggle")
+dms("SUPER + SHIFT + N", "notepad toggle")
+dms("SUPER + Y", "dankdash wallpaper")
+dms("SUPER + TAB", "hypr toggleOverview")
+dms("SUPER + X", "powermenu toggle")
+run("SUPER + Z", "pactl set-source-mute 0 toggle")
+dms("SUPER + SHIFT + slash", "keybinds toggle hyprland")
+dms("SUPER + ALT + L", "lock lock")
+hl.bind("SUPER + SHIFT + E", d.exit())
+dms("CTRL + ALT + Delete", "processlist focusOrToggle")
+dms("CTRL + SHIFT + R", "workspace-rename open")
 
--- Lock screen
--- hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"), { locked = true })
+dms("XF86AudioRaiseVolume", "audio increment 3", held)
+dms("XF86AudioLowerVolume", "audio decrement 3", held)
+dms("XF86AudioMute", "audio mute", locked)
+dms("XF86AudioMicMute", "audio micmute", locked)
+dms("XF86AudioPause", "mpris playPause", locked)
+dms("XF86AudioPlay", "mpris playPause", locked)
+dms("XF86AudioPrev", "mpris previous", locked)
+dms("XF86AudioNext", "mpris next", locked)
+dms("CTRL + XF86AudioRaiseVolume", "mpris increment 3", held)
+dms("CTRL + XF86AudioLowerVolume", "mpris decrement 3", held)
+dms("XF86MonBrightnessUp", 'brightness increment 5 ""', held)
+dms("XF86MonBrightnessDown", 'brightness decrement 5 ""', held)
 
--- Screenshot
-hl.bind(mainMod .. " + PRINT", hl.dsp.exec_cmd("hyprshot -m region"))
+hl.bind("SUPER + Q", d.window.close())
+hl.bind("SUPER + F", d.window.fullscreen({ mode = "maximized" }))
+hl.bind("SUPER + SHIFT + F", d.window.fullscreen({ mode = "fullscreen" }))
+hl.bind("SUPER + SHIFT + T", d.window.float({ action = "toggle" }))
+hl.bind("SUPER + W", d.group.toggle())
+dms("SUPER + SHIFT + W", "window-rules toggle")
+run("SUPER + SHIFT + Q", "hyprctl activewindow -j | jq -r '.pid' | xargs kill -9")
 
--- Fullscreen
-hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-
--- Wallpaper (disabled - using WallRizz)
--- hl.bind("F3", hl.dsp.exec_cmd("waypaper"))
-
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
-for i = 1, 10 do
-	local key = i % 10 -- 10 maps to key 0
-	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-	hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+for dir, keys in pairs({ l = { "left", "H" }, d = { "down", "J" }, u = { "up", "K" }, r = { "right", "L" } }) do
+    for _, k in ipairs(keys) do
+        hl.bind("SUPER + " .. k, d.focus({ direction = dir }))
+        hl.bind("SUPER + SHIFT + " .. k, d.window.move({ direction = dir }))
+        hl.bind("SUPER + SHIFT + CTRL + " .. k, d.window.move({ monitor = dir }))
+    end
+end
+for k, dir in pairs({ left = "l", right = "r", H = "l", J = "d", K = "u", L = "r" }) do
+    hl.bind("SUPER + CTRL + " .. k, d.focus({ monitor = dir }))
 end
 
--- Custom workspaces
-hl.bind(mainMod .. " + T", hl.dsp.focus({ workspace = 1 }))
-hl.bind(mainMod .. " + B", hl.dsp.focus({ workspace = 2 }))
-hl.bind(mainMod .. " + D", hl.dsp.focus({ workspace = 3 }))
-hl.bind(mainMod .. " + G", hl.dsp.focus({ workspace = 4 }))
+for _, k in ipairs({ "Page_Down", "U" }) do
+    hl.bind("SUPER + " .. k, d.focus({ workspace = "e+1" }))
+    hl.bind("SUPER + SHIFT + " .. k, d.window.move({ workspace = "e+1" }))
+end
+for _, k in ipairs({ "Page_Up", "I" }) do
+    hl.bind("SUPER + " .. k, d.focus({ workspace = "e-1" }))
+    hl.bind("SUPER + SHIFT + " .. k, d.window.move({ workspace = "e-1" }))
+end
+for _, k in ipairs({ "down", "U", "mouse_down" }) do
+    hl.bind("SUPER + CTRL + " .. k, d.window.move({ workspace = "e+1" }))
+end
+for _, k in ipairs({ "up", "I", "mouse_up" }) do
+    hl.bind("SUPER + CTRL + " .. k, d.window.move({ workspace = "e-1" }))
+end
+hl.bind("SUPER + mouse_down", d.focus({ workspace = "e+1" }))
+hl.bind("SUPER + mouse_up", d.focus({ workspace = "e-1" }))
 
--- Previous workspaces
-hl.bind(mainMod .. " + TAB", hl.dsp.focus({ workspace = "previous" }))
+for i = 1, 9 do
+    hl.bind("SUPER + " .. i, d.focus({ workspace = i }))
+    hl.bind("SUPER + SHIFT + " .. i, d.window.move({ workspace = i }))
+end
+hl.bind("SUPER + S", d.workspace.toggle_special())
+hl.bind("SUPER + SHIFT + S", d.window.move({ workspace = "special" }))
 
--- Example special workspace (scratchpad)
-hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
+hl.bind("SUPER + bracketleft", d.layout("preselect l"))
+hl.bind("SUPER + bracketright", d.layout("preselect r"))
+hl.bind("SUPER + R", d.layout("togglesplit"))
+hl.bind("SUPER + CTRL + F", d.window.resize({ x = 2560, y = 1440 }))
 
--- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind("SUPER + mouse:272", d.window.drag(), { mouse = true })
+hl.bind("SUPER + mouse:273", d.window.resize(), { mouse = true })
+hl.bind("SUPER + code:20", d.window.resize({ x = -100, y = 0, relative = true }))
+hl.bind("SUPER + code:21", d.window.resize({ x = 100, y = 0, relative = true }))
+hl.bind("SUPER + minus", d.window.resize({ x = -256, y = 0, relative = true }), rep)
+hl.bind("SUPER + equal", d.window.resize({ x = 256, y = 0, relative = true }), rep)
+hl.bind("SUPER + SHIFT + minus", d.window.resize({ x = 0, y = -144, relative = true }), rep)
+hl.bind("SUPER + SHIFT + equal", d.window.resize({ x = 0, y = 144, relative = true }), rep)
 
--- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
-
--- Laptop multimedia keys for volume and LCD brightness
-hl.bind(
-	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	"XF86AudioMicMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-	{ locked = true, repeating = true }
-)
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })
-
--- Requires playerctl
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
+run("Print", "dms screenshot")
+run("CTRL + Print", "dms screenshot full")
+run("ALT + Print", "dms screenshot window")
+hl.bind("SUPER + SHIFT + P", d.dpms({ action = "toggle" }))

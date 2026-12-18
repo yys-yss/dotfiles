@@ -1,9 +1,5 @@
-local terminal = "kitty"
-
 hl.on("hyprland.start", function()
-	-- hl.exec_cmd("hypridle")
-	hl.exec_cmd("settings set org.gnome.desktop.interface cursor-theme BreezeX-RosePine-Linux")
-	hl.exec_cmd(terminal)
-	hl.exec_cmd("awww-daemon")
-	hl.exec_cmd("waybar")
+    hl.exec_cmd("dbus-update-activation-environment --systemd --all")
+    hl.exec_cmd("systemctl --user start hyprland-session.target")
+    hl.exec_cmd("awww-daemon")
 end)

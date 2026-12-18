@@ -1,48 +1,18 @@
-local suppressMaximizeRule = hl.window_rule({
-	-- Ignore maximize requests from all apps. You'll probably like this.
-	name = "suppress-maximize-events",
-	match = { class = ".*" },
+local function rule(match, effects)
+    effects.match = match
+    hl.window_rule(effects)
+end
+for _, c in ipairs({ "^(org\\.wezfurlong\\.wezterm)$", "^(gnome-control-center)$", "^(pavucontrol)$", "^(nm-connection-editor)$" }) do
+    rule({ class = c }, { tile = true })
+end
+rule({ class = "^(org\\.gnome\\.)" }, { rounding = 12 })
+for _, c in ipairs({ "^(org\\.gnome\\.Calculator)$", "^(gnome-calculator)$", "^(galculator)$", "^(blueman-manager)$",
+                     "^(org\\.gnome\\.Nautilus)$", "^(xdg-desktop-portal)$", "^(zoom)$" }) do
+    rule({ class = c }, { float = true })
+end
+rule({ class = "^(steam)$", title = "^(notificationtoasts)" }, { no_initial_focus = true, pin = true })
+rule({ class = "^(firefox)$", title = "^(Picture-in-Picture)$" }, { float = true })
 
-	suppress_event = "maximize",
-})
--- suppressMaximizeRule:set_enabled(false)
-
-hl.window_rule({
-	-- Fix some dragging issues with XWayland
-	name = "fix-xwayland-drags",
-	match = {
-		class = "^$",
-		title = "^$",
-		xwayland = true,
-		float = true,
-		fullscreen = false,
-		pin = false,
-	},
-
-	no_focus = true,
-})
-
-hl.window_rule({
-	float = true,
-	move = { "cursor_x-(window_w*0.5)", "cursor_y+(window_h*0.1)" },
-	match = {
-		title = "^(.*Network Manager.*)$",
-	},
-})
-
--- Layer rules also return a handle.
--- local overlayLayerRule = hl.layer_rule({
---     name  = "no-anim-overlay",
---     match = { namespace = "^my-overlay$" },
---     no_anim = true,
--- })
--- overlayLayerRule:set_enabled(false)
-
--- Hyprland-run windowrule
-hl.window_rule({
-	name = "move-hyprland-run",
-	match = { class = "hyprland-run" },
-
-	move = "20 monitor_h-120",
-	float = true,
-})
+hl.layer_rule({ match = { namespace = "^(quickshell)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^dms:.*" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "vicinae" }, blur = true, ignore_alpha = 0, no_anim = true })
